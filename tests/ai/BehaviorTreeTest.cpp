@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
-#include "ai/bt/BehaviorTree.h"
-#include "ai/bt/BTBlackBoard.h"
+#include "yamaneko/core/ai/bt/BehaviorTree.h"
+#include "yamaneko/core/ai/bt/BTBlackBoard.h"
 
 using namespace yamaneko_engine::ai;
 

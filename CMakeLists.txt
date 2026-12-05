@@ -1,83 +1,68 @@
 cmake_minimum_required(VERSION 3.20)
+project(YamanekoEngineProject VERSION 0.7.0 LANGUAGES CXX)
 
-# プロジェクトの設定
-project(YamanekoEngineProject CXX)
-set(TARGET_NAME ${PROJECT_NAME})
-add_executable(${PROJECT_NAME})
-
-# C++の環境設定
+# C++23 標準設定
 set(CMAKE_CXX_STANDARD 23)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
-# ターゲットに直接 C++23 を要求
-target_compile_features(${PROJECT_NAME} PRIVATE cxx_std_23)
-
-# MSVCの場合、ソースコードの文字エンコーディングをUTF-8に設定
 if(MSVC)
-  add_compile_options("/utf-8")
+    add_compile_options("/utf-8")
 endif()
 
-# 依存パッケージの検索
-find_package(SDL2 REQUIRED)
-find_package(SDL2_image REQUIRED)
-find_package(SDL2_ttf REQUIRED)
-find_package(glad REQUIRED)
-find_package(imgui REQUIRED)
-find_package(assimp REQUIRED)
-find_package(OpenGL REQUIRED)
+# ビルド対象ターゲットの切り替えオプション
+option(YAMANEKO_BUILD_RUNTIME "Build standalone game runtime executable" ON)
+option(YAMANEKO_BUILD_EDITOR  "Build integrated editor executable" OFF)
 
-# ターゲットにライブラリをリンク
-target_link_libraries(${PROJECT_NAME} PRIVATE
-    yamaneko_engine
-    SDL2::SDL2
-    SDL2_image::SDL2_image
-    SDL2_ttf::SDL2_ttf
-    glad::glad
-    imgui::imgui
-    assimp::assimp
-    OpenGL::GL
-)
+# 実行ファイル向けポストビルド処理（ライセンス収集 & assets コピー）の共通関数
+function(yamaneko_configure_app_post_build TARGET_NAME)
+    if(DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
+        set(VCPKG_SHARE_DIR "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/share")
+        file(GLOB VCPKG_COPYRIGHT_FILES "${VCPKG_SHARE_DIR}/*/copyright")
 
-# ソースコードディレクトリの追加
-add_subdirectory(engine)
-add_subdirectory(src)
+        foreach(COPYRIGHT_FILE ${VCPKG_COPYRIGHT_FILES})
+            get_filename_component(PORT_DIR "${COPYRIGHT_FILE}" DIRECTORY)
+            get_filename_component(PORT_NAME "${PORT_DIR}" NAME)
 
-# vcpkg でインストールされた全パッケージのライセンスを収集
-if(DEFINED VCPKG_INSTALLED_DIR AND DEFINED VCPKG_TARGET_TRIPLET)
-    set(VCPKG_SHARE_DIR "${VCPKG_INSTALLED_DIR}/${VCPKG_TARGET_TRIPLET}/share")
-    file(GLOB VCPKG_COPYRIGHT_FILES "${VCPKG_SHARE_DIR}/*/copyright")
+            if(PORT_NAME MATCHES "^vcpkg-")
+                continue()
+            endif()
 
-    foreach(COPYRIGHT_FILE ${VCPKG_COPYRIGHT_FILES})
-        get_filename_component(PORT_DIR "${COPYRIGHT_FILE}" DIRECTORY)
-        get_filename_component(PORT_NAME "${PORT_DIR}" NAME)
+            add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
+                COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${TARGET_NAME}>/licenses"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different
+                    "${COPYRIGHT_FILE}"
+                    "$<TARGET_FILE_DIR:${TARGET_NAME}>/licenses/${PORT_NAME}-LICENSE.txt"
+            )
+        endforeach()
+    endif()
 
-        if(PORT_NAME MATCHES "^vcpkg-")
-            continue()
-        endif()
+    set(ASSETS_SRC_DIR "${CMAKE_SOURCE_DIR}/assets")
+    set(ASSETS_DEST_DIR "$<TARGET_FILE_DIR:${TARGET_NAME}>/assets")
 
+    if(EXISTS "${ASSETS_SRC_DIR}")
         add_custom_command(TARGET ${TARGET_NAME} POST_BUILD
-            COMMAND ${CMAKE_COMMAND} -E make_directory "$<TARGET_FILE_DIR:${TARGET_NAME}>/licenses"
-            COMMAND ${CMAKE_COMMAND} -E copy_if_different
-                "${COPYRIGHT_FILE}"
-                "$<TARGET_FILE_DIR:${TARGET_NAME}>/licenses/${PORT_NAME}-LICENSE.txt"
+            COMMAND ${CMAKE_COMMAND} -E copy_directory
+                "${ASSETS_SRC_DIR}"
+                "${ASSETS_DEST_DIR}"
         )
-    endforeach()
+    endif()
+endfunction()
+
+# エンジン本体
+add_subdirectory(engine)
+
+# ゲームランタイム
+if(YAMANEKO_BUILD_RUNTIME)
+    add_subdirectory(runtime)
 endif()
 
-# アセットディレクトリのコピー設定
-set(ASSETS_SRC_DIR "${CMAKE_CURRENT_SOURCE_DIR}/assets")
-set(ASSETS_DEST_DIR "$<TARGET_FILE_DIR:${TARGET_NAME}>/assets")
+# 統合エディタ（有効時のみビルド）
+if(YAMANEKO_BUILD_EDITOR)
+    add_subdirectory(editor)
+endif()
 
-# 注意: assetsディレクトリが存在しない場合、コピーは失敗します。事前にassetsディレクトリを作成してください。
-add_custom_command(
-    TARGET ${TARGET_NAME} POST_BUILD
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-            "${ASSETS_SRC_DIR}"
-            "${ASSETS_DEST_DIR}"
-)
-
-# テスト環境の有効化
+# テスト環境
 include(CTest)
 if(BUILD_TESTING)
     add_subdirectory(tests)
