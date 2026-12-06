@@ -13,7 +13,7 @@
 #include "yamaneko/director/platform/imgui/ImGuiContext.h"
 #include "yamaneko/director/rhi/RHIDevice.h"
 #include "yamaneko/director/rhi/backend/opengl/GLDevice.h"
-#include "yamaneko/director/platform/sdl/Window.h"
+#include "yamaneko/director/window/Window.h"
 
 namespace yamaneko_engine::director {
 	class UIRenderer {

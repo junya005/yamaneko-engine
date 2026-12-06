@@ -7,7 +7,7 @@
 #include <array>
 #include "yamaneko/director/scene/Scene.h"
 #include "yamaneko/core/physics/Collision.h"
-#include "yamaneko/director/platform/sdl/Window.h"
+#include "yamaneko/director/window/Window.h"
 #include "yamaneko/director/platform/sdl/Input.h"
 #include "yamaneko/core/math/Random.h"
 #include "yamaneko/director/rhi/RHI.h"
