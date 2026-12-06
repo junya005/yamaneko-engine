@@ -11,7 +11,7 @@
 #include "yamaneko/director/Director.h"
 #include "yamaneko/core/main/Application.h"
 #include "yamaneko/core/main/ExecutionPipline.h"
-#include "yamaneko/director/platform/sdl/Window.h"
+#include "yamaneko/director/window/Window.h"
 #include "yamaneko/director/rhi/RHI.h"
 #include "yamaneko/director/rhi/RHIDevice.h"
 #include "yamaneko/director/rhi/backend/opengl/GLDevice.h"
@@ -22,6 +22,8 @@
 
 namespace yamaneko_engine::director {
 	struct Director::Impl {
+		std::unique_ptr<Window> window_;
+
 		/// <summary>
 		/// ディレクターシステムのAPI初期化を行う
 		/// </summary>
@@ -29,13 +31,24 @@ namespace yamaneko_engine::director {
 		bool InitializeDirector() {
 			Config::EngineConfigData& config = Application::Get()->GetConfig();
 
+			// ウィンドウの初期化（Window::WindowFlags を使う）
+			uint32_t window_flags = Window::WindowFlags::OpenGL;
+			if (config.window.full_screen) {
+				window_flags |= Window::WindowFlags::FullScreen;
+			}
+
 			// ウィンドウの初期化
-			Window::Initialize(
+			window_ = std::make_unique<Window>(
 				config.window.title,
 				config.window.width, 
 				config.window.height, 
-				SDL_WINDOW_OPENGL | (config.window.full_screen ? SDL_WINDOW_FULLSCREEN : 0)
+				window_flags
 			);
+
+			if(!window_ || !window_->IsValid()) {
+				LOG_ERROR("Director", "Failed to initialize window.");
+				return false;
+			}
 
 			// RHIデバイスを用いて描画APIを初期化（後のマルチバックエンド対応では環境変数を用いて使用するAPIを切り替える）
 			RHIDeviceDesc desc{
@@ -49,13 +62,13 @@ namespace yamaneko_engine::director {
 			
 
 			if(!RHI::GetDevice()->Initialize(Window::GetNativeHandle())) {
-				SDL_Log("Failed to initialize RHI device.");
+				LOG_ERROR("Director", "Failed to initialize RHI device.");
 				return false;
 			}
 
 			GLDevice* gl_device = static_cast<GLDevice*>(RHI::GetDevice());
 			if(!ImGuiContext::Initialize(Window::GetNativeHandle(), gl_device->GetContext())) {
-				SDL_Log("Failed to initialize ImGui context.");
+				LOG_ERROR("Director", "Failed to initialize ImGui context.");
 				return false;
 			}
 
@@ -63,23 +76,6 @@ namespace yamaneko_engine::director {
 			Input::Initialize();
 			LOG_INFO("Director", "Director initialized successfully.");
 			return true;
-		}
-
-		/// <summary>
-		/// SDLイベントのポーリングを行い、アプリケーションの終了要求があればExecutionPiplineに通知する
-		/// </summary>
-		/// <param name="execution_pipline"></param>
-		void PollEvents(ExecutionPipline& execution_pipline) {
-			Input::BeginFrame();
-			
-			SDL_Event e;
-			while (SDL_PollEvent(&e)) {
-				if (e.type == SDL_QUIT) {
-					execution_pipline.RequestShutdown();
-				}
-				ImGuiContext::ProcessEvent(e);
-				Input::ProcessEvent(e);
-			}
 		}
 
 		/// <summary>
@@ -112,7 +108,6 @@ namespace yamaneko_engine::director {
 		void ShutdownDirector() {
 			SceneManager::Shutdown();
 			ImGuiContext::Shutdown();
-			Window::Cleanup();
 		}
 	};
 
@@ -134,7 +129,10 @@ namespace yamaneko_engine::director {
 		// フレーム開始
 		execution_pipline.RegisterTask(ExecutionPhase::BeginFrame, "Director::PollEvents", 0, 
 			[this](float) {
-				impl_->PollEvents(Application::Get()->GetExecutionPipline());
+				auto* render_surface = Window::GetRenderSurface();
+				if (!render_surface || !render_surface->PollEvent()) {
+					Application::Get()->GetExecutionPipline().RequestShutdown();
+				}
 			}
 		);
 

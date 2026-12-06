@@ -26,7 +26,7 @@ namespace yamaneko_engine {
 		Time& operator = (const Time&) = delete;
 
 		void Update();
-		bool ShouldStepFixedUpdate() const;
+		bool ShouldStepFixedUpdate();
 		void Reset();
 
 		float GetDeltaTime() const;
@@ -38,7 +38,15 @@ namespace yamaneko_engine {
 		double GetTimeScale() const;
 
 	private:
-		struct Impl;
-		std::unique_ptr<Impl> impl_;
+		const double fixed_delta_time_; // 固定更新間隔（秒）例: 0.01666...
+        const double max_delta_time_;   // 最大許容デルタタイム（秒）
+
+        TimePoint last_time_;
+        double unscaled_delta_time_ = 0.0;
+        double delta_time_ = 0.0;
+        double accumulator_ = 0.0;
+        double total_time_ = 0.0;
+        double time_scale_ = 1.0;
+
 	};
 }
