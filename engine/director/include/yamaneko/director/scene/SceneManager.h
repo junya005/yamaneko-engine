@@ -1,12 +1,19 @@
-/// <file>SceneManager.h</file>
-/// <summary>
+// Copyright 2026 Junya005
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+/// @file SceneManager.h
 /// シーンマネージャークラスの宣言。
-/// </summary>
-/// <remarks>
-/// Copyright (c) 2026 junya005
-///
-/// https://github.com/junya005/yamaneko-engine
-/// </remarks>
 
 #pragma once
 
@@ -14,67 +21,45 @@
 #include "Scene.h"
 
 namespace yamaneko_engine::director::SceneManager {
-	/// <summary>
-	/// シーンマネージャーを初期化します。
-	/// </summary>
-	/// <param name="initial_scene">初期シーン</param>
+	/// @brief シーンマネージャーを初期化します。
+	/// @param initial_scene 初期シーン
 	void Initialize(std::unique_ptr<Scene> initial_scene);
 
-	/// <summary>
-	/// シーンマネージャーのシャットダウン処理を行います。
-	/// </summary>
+	/// @brief シーンマネージャーのシャットダウン処理を行います。
 	void Shutdown();
 
-	/// <summary>
-	/// 現在シーンの更新処理を行います。
-	/// </summary>
-	/// <param name="deltaTime">デルタタイム</param>
+	/// @brief 現在シーンの更新処理を行います。
+	/// @param deltaTime デルタタイム
 	void Update(float deltaTime);
 
-	/// <summary>
-	/// 現在シーンの描画処理を行います。
-	/// </summary>
+	/// @brief 現在シーンの描画処理を行います。
 	void Render();
 
-	/// <summary>
-	/// 現在シーンのUI描画処理を行います。
-	/// </summary>
+	/// @brief 現在シーンのUI描画処理を行います。
 	void OnUIRender();
 
-	/// <summary>
-	/// クラス名からシーン変更を要求します。
-	/// </summary>
-	/// <typeparam name="T">遷移先クラスの型</typeparam>
+	/// @brief クラス名からシーン変更を要求します。
+	/// @tparam T 遷移先クラスの型
 	template<typename T, typename... Args>
 	void ChangeScene(Args&&... args);
 
-	/// <summary>
-	/// 文字列で指定されたシーン名に基づいてシーン変更を要求します。
-	/// </summary>
-	/// <param name="scene_name">変更先のシーン名です。</param>
+	/// @brief 文字列で指定されたシーン名に基づいてシーン変更を要求します。
+	/// @param scene_name 変更先のシーン名です。
 	void ChangeScene(std::string scene_name);
 
-	/// <summary>
-	/// 新しいシーンへの切り替えを要求します。
-	/// </summary>
-	/// <param name="new_scene">切り替え先のシーンを所有権付きで保持する `std::unique_ptr<Scene>` です。</param>
+	/// @brief 新しいシーンへの切り替えを要求します。
+	/// @param new_scene 切り替え先のシーンを所有権付きで保持する `std::unique_ptr<Scene>` です。
 	void RequestSceneChange(std::unique_ptr<Scene> new_scene);
 
-	/// <summary>
-	/// 文字列で指定されたシーン名に基づいて新しいシーンへの切り替えを要求します。
-	/// </summary>
-	/// <param name="scene_name">変更先のシーン名です。</param>
+	/// @brief 文字列で指定されたシーン名に基づいて新しいシーンへの切り替えを要求します。
+	/// @param scene_name 変更先のシーン名です。
 	void RequestSceneChange(std::string scene_name);
 
-	/// <summary>
-	/// 現在のシーンを取得します。
-	/// </summary>
-	/// <returns>現在のシーンへのポインタです。</returns>
+	/// @brief 現在のシーンを取得します。
+	/// @return 現在のシーンへのポインタです。
 	Scene* GetCurrentScene();
 
-	/// <summary>
-	/// シーンをシーン管理に追加します。
-	/// </summary>
-	/// <param name="scene">追加する Scene オブジェクトの一意所有ポインタです。関数呼び出し後、所有権は受け取り側に移動します。</param>
+	/// @brief シーンをシーン管理に追加します。
+	/// @param scene 追加する Scene オブジェクトの一意所有ポインタです。関数呼び出し後、所有権は受け取り側に移動します。
 	void AddScene(std::unique_ptr<Scene> scene);
 }

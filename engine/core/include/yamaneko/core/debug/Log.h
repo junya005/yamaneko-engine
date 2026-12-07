@@ -1,12 +1,19 @@
-/// <file>Log.h</file>
-/// <summary>
+// Copyright 2026 Junya005
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+/// @file Log.h
 /// ログに関する列挙子と構造体、関数の宣言と定義。
-/// </summary>
-/// <remarks>
-/// Copyright (c) 2026 junya005
-/// 
-/// https://github.com/junya005/yamaneko-engine
-/// </remarks>
 
 #pragma once
 
@@ -47,9 +54,7 @@
 			message + std::string(" [") + __FILE__ + ":" + std::to_string(__LINE__) + "]")
 
 namespace yamaneko_engine::Log {
-	/// <summary>
-	/// ログのレベル
-	/// </summary>
+	/// @brief ログのレベル
 	enum class LogLevel {
 		Trace,
 		Debug,
@@ -59,11 +64,9 @@ namespace yamaneko_engine::Log {
 		Critical
 	};
 
-	/// <summary>
-	/// ログのレベル名を取得します
-	/// </summary>
-	/// <param name="level">ログのレベル</param>
-	/// <returns>文字列</returns>
+	/// @brief ログのレベル名を取得します
+	/// @param level ログのレベル
+	/// @return 文字列
 	inline const char* GetLogLevelName(LogLevel level) noexcept {
 		switch (level) {
 		case LogLevel::Trace:    return "TRACE";
@@ -76,9 +79,7 @@ namespace yamaneko_engine::Log {
 		return "UNKNOWN";
 	}
 
-	/// <summary>
-	/// ログの出力に必要なデータの構造体
-	/// </summary>
+	/// @brief ログの出力に必要なデータの構造体
 	struct LogEntry {
 		LogLevel level;
 		std::string category;

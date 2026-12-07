@@ -1,12 +1,19 @@
-/// <file>BehaviorTree.h</file>
-/// <summary>
+// Copyright 2026 Junya005
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+/// @file BehaviorTree.h
 /// BTに必要なクラス、構造体、列挙子等の宣言。
-/// </summary>
-/// <remarks>
-/// Copyright (c) 2026 junya005
-///
-/// https://github.com/junya005/yamaneko-engine
-/// </remarks>
 
 #pragma once
 #include <vector>
@@ -16,9 +23,7 @@
 using namespace std;
 
 namespace yamaneko_engine::ai {
-	/// <summary>
-	/// BTのノードの状態を表す列挙子。
-	/// </summary>
+	/// @brief BTのノードの状態を表す列挙子。
 	enum class BTStatus {
 		kInvalid,	// 無効
 		kSuccess,	// 成功
@@ -35,19 +40,13 @@ namespace yamaneko_engine::ai {
 
 	class BTBehavior {
 	protected:
-		/// <summary>
-		/// 最初の呼び出しの直前に一度だけ呼び出される初期化処理です。
-		/// </summary>
+		/// @brief 最初の呼び出しの直前に一度だけ呼び出される初期化処理です。
 		virtual void OnInitialize(){}
 
-		/// <summary>
-		/// 動作ツリーが実行されるたびに呼び出される更新処理です。実行ステータスによって終了されたことが通知するまで続きます。
-		/// </summary>
+		/// @brief 動作ツリーが実行されるたびに呼び出される更新処理です。実行ステータスによって終了されたことが通知するまで続きます。
 		virtual BTStatus Update(BTContext& context) = 0;
 
-		/// <summary>
-		/// 前回の更新処理が終了したことが通知されると一度だけ呼び出される終了処理です。
-		/// </summary>
+		/// @brief 前回の更新処理が終了したことが通知されると一度だけ呼び出される終了処理です。
 		virtual void OnTerminate(BTStatus status) {}
 	private:
 		BTStatus status_;
@@ -101,18 +100,14 @@ namespace yamaneko_engine::ai {
 
 	class BTComposite : public BTBehavior {
 	public: 		
-		/// <summary>
-		/// 子ビヘイビアを内部の子リストに追加します。
-		/// </summary>
-		/// <param name="child">追加する子ビヘイビアへのポインタです。</param>
+		/// @brief 子ビヘイビアを内部の子リストに追加します。
+		/// @param child 追加する子ビヘイビアへのポインタです。
 		void AddChild(BTBehavior* child) {
 			children_.push_back(child);
 		}
 
-		/// <summary>
-		/// 子ノードのリストから、指定した子ノードを見つけて削除します。
-		/// </summary>
-		/// <param name="child">削除対象の子ノードへのポインタです。</param>
+		/// @brief 子ノードのリストから、指定した子ノードを見つけて削除します。
+		/// @param child 削除対象の子ノードへのポインタです。
 		void RemoveChild(BTBehavior* child) {
 			for(auto it = children_.begin(); it != children_.end(); ++it) {
 				if(*it == child) {
@@ -122,9 +117,7 @@ namespace yamaneko_engine::ai {
 			}
 		}
 
-		/// <summary>
-		/// 内部の子ノードリストをすべてクリアします。
-		/// </summary>
+		/// @brief 内部の子ノードリストをすべてクリアします。
 		void ClearChildren() {
 			children_.clear();
 		}
