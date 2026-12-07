@@ -127,9 +127,9 @@ namespace yamaneko_engine::director {
 			if (e.type == SDL_QUIT) return false;
 
 			ImGuiContext::ProcessEvent(e);
-
+		
 			if (!input) continue;
-
+			
 			switch (e.type) {
 				// キー入力イベントの処理
 				// KeyCodeはSDLからそのままキャストで渡せるように、HID Usage Tablesに基づいて定義している

@@ -15,6 +15,7 @@
 #include "yamaneko/director/input/Input.h"
 #include "yamaneko/director/input/KeyCode.h"
 #include "yamaneko/core/math/Math.h"
+#include "yamaneko/core/debug/Log.h"
 
 namespace yamaneko_engine::director{
 	class Input::Impl {
@@ -56,12 +57,12 @@ namespace yamaneko_engine::director{
 		impl_->up_mouse_buttons_.reset();
 
 		impl_->mouse_delta_ = { 0.0f, 0.0f };
-		mouse_wheel_y = 0.0f;
+		impl_->mouse_wheel_ = 0.0f;
 	}
 
 	void Input::NotifyKeyDown(KeyCode keycode) {
 		const size_t index = static_cast<size_t>(keycode);
-		if (index <= kMaxKeyCodes || keycode == KeyCode::Unknown) return;
+		if (index >= kMaxKeyCodes || keycode == KeyCode::Unknown) return;
 
 		if(!impl_->current_keys_.test(index)) {
 			impl_->down_keys_.set(index);
@@ -71,7 +72,7 @@ namespace yamaneko_engine::director{
 
 	void Input::NotifyKeyUp(KeyCode keycode) {
 		const size_t index = static_cast<size_t>(keycode);
-		if (index <= kMaxKeyCodes || keycode == KeyCode::Unknown) return;
+		if (index >= kMaxKeyCodes || keycode == KeyCode::Unknown) return;
 
 		impl_->up_keys_.set(index);
 		impl_->current_keys_.reset(index);
@@ -79,7 +80,7 @@ namespace yamaneko_engine::director{
 
 	void Input::NotifyMouseButtonDown(MouseButton button) {
 		const size_t index = static_cast<size_t>(button);
-		if (index <= kMaxMouseButtons || button == MouseButton::Unknown) return;
+		if (index >= kMaxMouseButtons || button == MouseButton::Unknown) return;
 
 		if(!impl_->current_mouse_buttons_.test(index)) {
 			impl_->down_mouse_buttons_.set(index);
@@ -89,7 +90,7 @@ namespace yamaneko_engine::director{
 
 	void Input::NotifyMouseButtonUp(MouseButton button) {
 		const size_t index = static_cast<size_t>(button);
-		if (index <= kMaxMouseButtons || button == MouseButton::Unknown) return;
+		if (index >= kMaxMouseButtons || button == MouseButton::Unknown) return;
 		
 		impl_->up_mouse_buttons_.set(index);
 		impl_->current_mouse_buttons_.reset(index);
@@ -127,6 +128,7 @@ namespace yamaneko_engine::director{
 
 	// 静的ファサードの実装
 	bool Input::GetKey(KeyCode keycode) {
+		LOG_INFO("Input", "GetKey: {}", static_cast<int>(keycode));
 		auto* instance = Get();
 		const size_t index = static_cast<size_t>(keycode);
 		return (instance && index <= kMaxKeyCodes) ? instance->impl_->current_keys_.test(index) : false;
@@ -175,69 +177,5 @@ namespace yamaneko_engine::director{
 	float Input::GetMouseWheel() {
 		auto* instance = Get();
 		return instance ? instance->impl_->mouse_wheel_ : 0.0f;
-	}
-
-	namespace {
-		std::unordered_map<SDL_Keycode, bool> key_downs;
-		std::unordered_map<SDL_Keycode, bool> key_ups;
-		float mouse_wheel_y;
-		const Uint8* keyboard_state;
-	}
-
-	void Initialize() {
-		keyboard_state = SDL_GetKeyboardState(nullptr);
-	}
-
-	void BeginFrame() {
-		key_downs.clear();
-		key_ups.clear();
-	}
-
-	void ProcessEvent(const SDL_Event& e) {
-		if (e.type == SDL_KEYDOWN) {
-			if (e.key.repeat == 0) {
-				key_downs[e.key.keysym.sym] = true;
-			}
-		}
-
-		if (e.type == SDL_KEYUP) {
-			if (e.key.repeat == 0) {
-				key_ups[e.key.keysym.sym] = true;
-			}
-		}
-
-		if (e.type == SDL_MOUSEWHEEL) {
-			mouse_wheel_y = static_cast<float>(e.wheel.y);
-		}
-		else {
-			mouse_wheel_y = 0.0f;
-		}
-	}
-
-	bool GetKey(SDL_Scancode scancode) {
-		if (keyboard_state) {
-			return keyboard_state[scancode] != 0;
-		}
-		return false;
-	}
-
-	bool GetKeyDown(SDL_Keycode keycode) {
-		auto it = key_downs.find(keycode);
-		if (it != key_downs.end()) {
-			return it->second;
-		}
-		return false;
-	}
-
-	bool GetKeyUp(SDL_Keycode keycode) {
-		auto it = key_ups.find(keycode);
-		if (it != key_ups.end()) {
-			return it->second;
-		}
-		return false;
-	}
-
-	float GetMouseWheel() {
-		return mouse_wheel_y;
 	}
 }
