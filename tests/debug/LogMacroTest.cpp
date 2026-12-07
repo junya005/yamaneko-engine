@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "core/debug/Log.h"
+#include "yamaneko/core/debug/Log.h"
 
 using namespace yamaneko_engine::Log;
 

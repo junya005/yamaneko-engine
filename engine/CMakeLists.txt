@@ -1,72 +1,92 @@
-add_library(yamaneko_engine STATIC
-	# エンジンコア
-	core/config/Config.h core/config/Config.cpp
-	core/debug/Log.h core/debug/Log.cpp
-	core/math/Math.h
-	core/math/ViewInfo.h
-	core/math/Transform.h
-	core/math/Random.h core/math/Random.cpp
-	core/io/FileSystem.h core/io/FileSystem.cpp
-	core/Core.h
+# 依存パッケージの検索
+find_package(glm CONFIG REQUIRED)
+find_package(SDL2 CONFIG REQUIRED)
+find_package(SDL2_image CONFIG REQUIRED)
+find_package(SDL2_ttf CONFIG REQUIRED)
+find_package(glad CONFIG REQUIRED)
+find_package(imgui CONFIG REQUIRED)
+find_package(assimp CONFIG REQUIRED)
+find_package(OpenGL REQUIRED)
+# 将来追加する物理エンジン:
+# find_package(Jolt CONFIG REQUIRED)
+# find_package(box2d CONFIG REQUIRED)
 
-	# OS
-	platform/sdl/Input.h platform/sdl/Input.cpp
-	platform/sdl/Time.h platform/sdl/Time.cpp
-	platform/sdl/Window.h platform/sdl/Window.cpp
-	platform/sdl/MediaLoader.h platform/sdl/MediaLoader.cpp
-	platform/imgui/ImGuiContext.h platform/imgui/ImGuiContext.cpp	
-
-	# Renderer
-	renderer/3d/Vertex.h 
-	renderer/3d/Mesh.h renderer/3d/Mesh.cpp 
-	renderer/3d/Model.h renderer/3d/Model.cpp
-	renderer/ui/UIRenderer.h renderer/ui/UIRenderer.cpp
-	renderer/3d/PrimitiveMesh.h renderer/3d/PrimitiveMesh.cpp
-
-	# RHI
-	rhi/RHIBuffer.h
-	rhi/RHICommandList.h
-	rhi/RHIDevice.h
-	rhi/RHIDeviceDesc.h
-	rhi/RHIShader.h
-	rhi/RHITexture.h
-	rhi/RHI.h rhi/RHI.cpp
-	rhi/backend/opengl/GLBuffer.h
-	rhi/backend/opengl/GLDevice.h
-	rhi/backend/opengl/GLShader.h 
-	rhi/backend/opengl/GLTexture.h
-	rhi/backend/opengl/GLCommandList.h
-
-	# Scene
-	scene/Scene.h
-	scene/SceneManager.h scene/SceneManager.cpp
-	scene/GameObject.h  
-	scene/Module.h  scene/Module.cpp
-	scene/module/Camera.h
-	scene/Collision.h
-
-	# ai
-	ai/bt/BehaviorTree.h ai/bt/BTBlackBoard.h
-
-	# エントリーポイント
-	main/Application.h main/Application.cpp
-	main/EntryPoint.h
-	Engine.h
+# ==============================================================================
+# yamaneko_core（純粋ロジック・CQRS・物理・実行パイプライン）
+# ==============================================================================
+file(GLOB_RECURSE CORE_PUBLIC_HEADERS CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/include/*.h"
+)
+file(GLOB_RECURSE CORE_PRIVATE_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/src/*.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/core/src/*.cpp"
 )
 
-# ライブラリ側も C++23 を明示
-target_compile_features(yamaneko_engine PUBLIC cxx_std_23)
-
-target_include_directories(yamaneko_engine PUBLIC
-	${CMAKE_CURRENT_SOURCE_DIR}
+add_library(yamaneko_core STATIC
+    ${CORE_PUBLIC_HEADERS}
+    ${CORE_PRIVATE_SOURCES}
 )
 
-target_link_libraries(yamaneko_engine PUBLIC
-    SDL2::SDL2
-    SDL2_image::SDL2_image
-    SDL2_ttf::SDL2_ttf
-    glad::glad
-    imgui::imgui
-    assimp::assimp
-    OpenGL::GL
+target_compile_features(yamaneko_core PUBLIC cxx_std_23)
+
+# include/ のみ PUBLIC に公開し、src/ は内部実装（Impl）として隠蔽
+target_include_directories(yamaneko_core
+    PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/core/include"
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/core/src"
+)
+
+# 公開ヘッダ（Transform / Math）が使う GLM のみ PUBLIC、物理SDK等は PRIVATE に閉じ込める
+target_link_libraries(yamaneko_core
+    PUBLIC
+        glm::glm
+    PRIVATE
+        # Jolt::Jolt
+        # box2d::box2d
+)
+
+# ==============================================================================
+# yamaneko_director（RHI・レンダラー・シーン・プラットフォーム抽象層）
+# ==============================================================================
+file(GLOB_RECURSE DIRECTOR_PUBLIC_HEADERS CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/director/include/*.h"
+)
+file(GLOB_RECURSE DIRECTOR_PRIVATE_SOURCES CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/director/src/*.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/director/src/*.cpp"
+)
+
+add_library(yamaneko_director STATIC
+    ${DIRECTOR_PUBLIC_HEADERS}
+    ${DIRECTOR_PRIVATE_SOURCES}
+)
+
+target_compile_features(yamaneko_director PUBLIC cxx_std_23)
+
+target_include_directories(yamaneko_director
+    PUBLIC
+        "${CMAKE_CURRENT_SOURCE_DIR}/director/include"
+    PRIVATE
+        "${CMAKE_CURRENT_SOURCE_DIR}/director/src"
+)
+
+# core への単方向依存のみ PUBLIC とし、描画・メディアSDKはすべて PRIVATE で遮断
+target_link_libraries(yamaneko_director
+    PUBLIC
+        yamaneko_core
+    PRIVATE
+        SDL2::SDL2
+        SDL2_image::SDL2_image
+        SDL2_ttf::SDL2_ttf
+        glad::glad
+        imgui::imgui
+        assimp::assimp
+        OpenGL::GL
+)
+
+# Visual Studio のソリューションエクスプローラー上でディレクトリ階層を維持
+source_group(TREE "${CMAKE_CURRENT_SOURCE_DIR}" FILES
+    ${CORE_PUBLIC_HEADERS} ${CORE_PRIVATE_SOURCES}
+    ${DIRECTOR_PUBLIC_HEADERS} ${DIRECTOR_PRIVATE_SOURCES}
 )
