@@ -19,7 +19,7 @@
 
 #include <memory>
 #include "yamaneko/director/scene/Module.h"
-#include "yamaneko/core/math/ViewInfo.h"
+#include "yamaneko/director/scene/ViewInfo.h"
 
 namespace yamaneko_engine::director {
 	class Camera : public Module {

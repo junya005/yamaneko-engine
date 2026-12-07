@@ -14,7 +14,7 @@
 #include "yamaneko/core/math/Math.h"
 #include "yamaneko/core/math/Transform.h"
 
-namespace yamaneko_engine {
+namespace yamaneko_engine::director {
 	enum MoveDirection {
 		FORWARD,
 		BACKWARD,
@@ -29,7 +29,7 @@ namespace yamaneko_engine {
 		inline static ViewInfo* current = nullptr;
 		inline static std::vector<ViewInfo*> view_info_instances = std::vector<ViewInfo*>();
 
-		Transform transform;
+		yamaneko_engine::Transform transform;
 		float fov = 45.0f; // 視野角
 		bool for_debug = false; // デバッグ用カメラかどうか
 		float aspect_ratio = 16.0f / 9.0f; // アスペクト比
@@ -88,13 +88,13 @@ namespace yamaneko_engine {
 			float sensitivity = 0.1f; // マウス感度
 			xoffset *= sensitivity;
 			yoffset *= sensitivity;
-			transform.rotation.y += Math::Radians(xoffset);
-			transform.rotation.x += Math::Radians(yoffset);
+			transform.rotation.y += yamaneko_engine::Math::Radians(xoffset);
+			transform.rotation.x += yamaneko_engine::Math::Radians(yoffset);
 			// 上下の回転を制限
-			if (transform.rotation.x > Math::Radians(89.0f))
-				transform.rotation.x = Math::Radians(89.0f);
-			if (transform.rotation.x < Math::Radians(-89.0f))
-				transform.rotation.x = Math::Radians(-89.0f);
+			if (transform.rotation.x > yamaneko_engine::Math::Radians(89.0f))
+				transform.rotation.x = yamaneko_engine::Math::Radians(89.0f);
+			if (transform.rotation.x < yamaneko_engine::Math::Radians(-89.0f))
+				transform.rotation.x = yamaneko_engine::Math::Radians(-89.0f);
 		}
 
 		void ProcessZoom(float yoffset) {
@@ -110,11 +110,11 @@ namespace yamaneko_engine {
 		glm::highp_mat4 GetViewMatrix() const {
 			Vector3 forward = transform.GetForwardVector();
 			Vector3 up = transform.GetUpVector();
-			return Math::LookAt(transform.position, transform.position + glm::normalize(forward), up);
+			return yamaneko_engine::Math::LookAt(transform.position, transform.position + glm::normalize(forward), up);
 		}
 
 		glm::highp_mat4 GetProjectionMatrix() const {
-			return Math::Perspective(Math::Radians(fov), aspect_ratio, near_plane, far_plane);
+			return yamaneko_engine::Math::Perspective(Math::Radians(fov), aspect_ratio, near_plane, far_plane);
 		}
 	};
 }
