@@ -1,12 +1,19 @@
-/// <file>GameObject.h</file>
-/// <summary>
+// Copyright 2026 Junya005
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+/// @file GameObject.h
 /// ゲームオブジェクトクラスの定義。
-/// </summary>
-/// <remarks>
-/// Copyright (c) 2026 junya005
-///
-/// https://github.com/junya005/yamaneko-engine
-/// </remarks>
 
 
 #pragma once
@@ -58,11 +65,9 @@ namespace yamaneko_engine::director {
 			return module_ptr;
 		}
 
-		/// <summary>
-		/// モジュールを取得します。指定された型のモジュールが存在しない場合は nullptr を返します。
-		/// </summary>
-		/// <typeparam name="T">取得したいモジュールの型</typeparam>
-		/// <returns>指定された型のモジュールへのポインタ、存在しない場合は nullptr</returns>
+		/// @brief モジュールを取得します。指定された型のモジュールが存在しない場合は nullptr を返します。
+		/// @tparam T 取得したいモジュールの型
+		/// @return 指定された型のモジュールへのポインタ、存在しない場合は nullptr
 		template<typename T>
 		T* GetModule() {
 			for (auto& module : modules_) {

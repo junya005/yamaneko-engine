@@ -1,12 +1,19 @@
-/// <file>Director.h</file>
-/// <summary>
+// Copyright 2026 Junya005
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+/// @file Director.cpp
 /// エンジンのディレクション機能のエントリー処理を登録するクラスの宣言。
-/// </summary>
-/// <remarks>
-/// Copyright (c) 2026 junya005
-///
-/// https://github.com/junya005/yamaneko-engine
-/// </remarks>
 
 #include "yamaneko/director/Director.h"
 #include "yamaneko/core/main/Application.h"
@@ -25,10 +32,8 @@ namespace yamaneko_engine::director {
 		std::unique_ptr<Window> window_;
 		std::unique_ptr<Input> input_;
 
-		/// <summary>
-		/// ディレクターシステムのAPI初期化を行う
-		/// </summary>
-		/// <returns>初期化成功ならtrue、失敗ならfalse</returns>
+		/// @brief ディレクターシステムのAPI初期化を行う
+		/// @return 初期化成功ならtrue、失敗ならfalse
 		bool InitializeDirector() {
 			Config::EngineConfigData& config = Application::Get()->GetConfig();
 
@@ -81,9 +86,7 @@ namespace yamaneko_engine::director {
 			return true;
 		}
 
-		/// <summary>
-		/// 1フレーム分の描画処理を実行します。コマンドリストの初期化、3Dシーン描画、ImGuiのUI描画を順に行います。
-		/// </summary>
+		/// @brief 1フレーム分の描画処理を実行します。コマンドリストの初期化、3Dシーン描画、ImGuiのUI描画を順に行います。
 		void RenderFrame() {
 			auto* cmd = RHI::GetCommandList();
 			cmd->Clear(0.1f, 0.12f, 0.15f, 1.0f);
@@ -98,16 +101,12 @@ namespace yamaneko_engine::director {
 			ImGuiContext::EndFrame();
 		}
 
-		/// <summary>
-		/// 現在のフレームを画面に表示します。
-		/// </summary>
+		/// @brief 現在のフレームを画面に表示します。
 		void PresentFrame() {
 			RHI::GetDevice()->Present();
 		}
 
-		/// <summary>
-		/// 初期化した順と逆順で終了処理を順に実行して、ディレクターを終了します。
-		/// </summary>
+		/// @brief 初期化した順と逆順で終了処理を順に実行して、ディレクターを終了します。
 		void ShutdownDirector() {
 			SceneManager::Shutdown();
 			ImGuiContext::Shutdown();

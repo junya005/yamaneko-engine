@@ -1,22 +1,23 @@
-﻿/// <file>Module.cpp</file>
-/// <summary>
+// Copyright 2026 Junya005
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+/// @file Module.cpp
 /// モジュールクラスの実装。
-/// </summary>
-/// <remarks>
-/// Copyright (c) 2026 junya005
-///
-/// This software is released under the MIT License.
-/// https://github.com/junya005/yamaneko-engine
-/// </remarks>
 
 
-<<<<<<<< HEAD:engine/director/include/yamaneko/director/scene/module/Module.cpp
-#include "Module.h"
-#include "../GameObject.h"
-========
 #include "yamaneko/director/scene/Module.h"
 #include "yamaneko/director/scene/GameObject.h"
->>>>>>>> 95a82b9 ([Refactor] エンジンをcoreとdirectorへ分割):engine/director/src/scene/Module.cpp
 
 namespace yamaneko_engine::director {
 	void Module::Initialize() {
@@ -26,9 +27,9 @@ namespace yamaneko_engine::director {
 	void Module::Update(float delta_time) {
 		if (!is_active_) return;
 		OnUpdate(delta_time);
-		for (auto& sub_module : sub_modules_) {
-			if (sub_module) {
-				sub_module->Update(delta_time);
+		for (auto& child : children_) {
+			if (child) {
+				child->Update(delta_time);
 			}
 		}
 	}
@@ -36,9 +37,9 @@ namespace yamaneko_engine::director {
 	void Module::Render() {
 		if (!is_active_) return;
 		OnRender();
-		for (auto& sub_module : sub_modules_) {
-			if (sub_module) {
-				sub_module->Render();
+		for (auto& child : children_) {
+			if (child) {
+				child->Render();
 			}
 		}
 	}
