@@ -12,7 +12,7 @@
 #include "yamaneko/core/debug/Log.h"
 #include "yamaneko/director/window/Window.h"
 #include "yamaneko/director/platform/imgui/ImGuiContext.h"
-#include "yamaneko/director/platform/sdl/Input.h"
+#include "yamaneko/director/input/Input.h"
 
 namespace yamaneko_engine::director {
 	SDLRenderSurface::~SDLRenderSurface() {
@@ -119,16 +119,45 @@ namespace yamaneko_engine::director {
 	}
 
 	bool SDLRenderSurface::PollEvent() {
-		Input::BeginFrame();
+		auto* input = Input::Get();
+		input->BeginFrame();
 			
 		SDL_Event e;
 		while (SDL_PollEvent(&e)) {
-			if (e.type == SDL_QUIT) {
-				return false;
-			}
+			if (e.type == SDL_QUIT) return false;
 
 			ImGuiContext::ProcessEvent(e);
-			Input::ProcessEvent(e);
+
+			if (!input) continue;
+
+			switch (e.type) {
+				// キー入力イベントの処理
+				// KeyCodeはSDLからそのままキャストで渡せるように、HID Usage Tablesに基づいて定義している
+				// MouseButtonもSDLのボタンコードと同じ値にしているため、キャストで渡せる
+			case SDL_KEYDOWN:
+				input->NotifyKeyDown(static_cast<KeyCode>(e.key.keysym.scancode));
+				break;
+			case SDL_KEYUP:
+				input->NotifyKeyUp(static_cast<KeyCode>(e.key.keysym.scancode));
+				break;
+			case SDL_MOUSEBUTTONDOWN:
+				input->NotifyMouseButtonDown(static_cast<MouseButton>(e.button.button));
+				break;
+			case SDL_MOUSEBUTTONUP:
+				input->NotifyMouseButtonUp(static_cast<MouseButton>(e.button.button));
+				break;
+			case SDL_MOUSEMOTION:
+				input->NotifyMouseMove(static_cast<float>(e.motion.x), static_cast<float>(e.motion.y));
+				break;
+			case SDL_MOUSEWHEEL:
+				input->NotifyMouseWheel(static_cast<float>(e.wheel.y));
+				break;
+			case SDL_WINDOWEVENT:
+				if(e.window.event == SDL_WINDOWEVENT_FOCUS_LOST){
+					input->ClearAllInputStates();
+				}
+				break;
+			}
 		}
 		return true;
 	}
