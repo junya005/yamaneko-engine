@@ -16,13 +16,14 @@
 #include "yamaneko/director/rhi/RHIDevice.h"
 #include "yamaneko/director/rhi/backend/opengl/GLDevice.h"
 #include "yamaneko/director/platform/imgui/ImGuiContext.h"
-#include "yamaneko/director/platform/sdl/Input.h"
+#include "yamaneko/director/input/Input.h"
 #include "yamaneko/director/scene/SceneManager.h"
 #include "yamaneko/core/debug/Log.h"
 
 namespace yamaneko_engine::director {
 	struct Director::Impl {
 		std::unique_ptr<Window> window_;
+		std::unique_ptr<Input> input_;
 
 		/// <summary>
 		/// ディレクターシステムのAPI初期化を行う
@@ -73,7 +74,9 @@ namespace yamaneko_engine::director {
 			}
 
 			// サブシステムの初期化
-			Input::Initialize();
+			input_ = std::make_unique<Input>();
+
+
 			LOG_INFO("Director", "Director initialized successfully.");
 			return true;
 		}

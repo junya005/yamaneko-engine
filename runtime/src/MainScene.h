@@ -8,7 +8,7 @@
 #include "yamaneko/director/scene/Scene.h"
 #include "yamaneko/core/physics/Collision.h"
 #include "yamaneko/director/window/Window.h"
-#include "yamaneko/director/platform/sdl/Input.h"
+#include "yamaneko/director/input/Input.h"
 #include "yamaneko/core/math/Random.h"
 #include "yamaneko/director/rhi/RHI.h"
 #include "yamaneko/director/scene/module/Camera.h"
