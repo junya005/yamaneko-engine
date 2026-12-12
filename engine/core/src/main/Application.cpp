@@ -18,6 +18,7 @@
 #include "yamaneko/core/main/Application.h"
 #include "yamaneko/core/Debug/Log.h"
 #include "yamaneko/core/time/Time.h"
+#include <sodium.h>
 
 namespace yamaneko_engine {
 	struct Application::Impl {
@@ -55,6 +56,8 @@ namespace yamaneko_engine {
 
 				Log::Initialize();
 				impl_->time_.Reset();
+
+				sodium_init();
 			}
 		);
 
