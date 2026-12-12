@@ -1,5 +1,6 @@
 # 依存パッケージの検索
 find_package(glm CONFIG REQUIRED)
+find_package(unofficial-sodium CONFIG REQUIRED)
 find_package(SDL2 CONFIG REQUIRED)
 find_package(SDL2_image CONFIG REQUIRED)
 find_package(SDL2_ttf CONFIG REQUIRED)
@@ -42,6 +43,7 @@ target_link_libraries(yamaneko_core
     PUBLIC
         glm::glm
     PRIVATE
+        unofficial-sodium::sodium
         # Jolt::Jolt
         # box2d::box2d
 )

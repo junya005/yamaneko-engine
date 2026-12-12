@@ -21,7 +21,8 @@
                 "opengl3-binding"
             ]
         },
-        "assimp"
+        "assimp",
+        "libsodium"
     ],
     "overrides": [
         {
