@@ -37,7 +37,9 @@ namespace yamaneko_engine {
 		Shutdown
 	};
 
-	// パイプラインの連番取得のためのメソッド
+	/// @brief 全てのパイプラインを連番取得します
+	/// @return ExecutionPhase の配列
+	/// @note この関数は、アプリケーションの実行フェーズを順番に取得するために使用されます。
 	inline std::array<ExecutionPhase, 9> GetExecutionPhases() {
 		return {
 			ExecutionPhase::Initialize,
@@ -52,7 +54,9 @@ namespace yamaneko_engine {
 		};
 	}
 
-	// フレーム内で実行されるフェーズの連番取得のためのメソッド
+	/// @brief フレーム内で実行されるフェーズの連番取得のためのメソッド
+	/// @return ExecutionPhase の配列
+	/// @note フレーム実行でのフェーズを一度に処理するために使用しています。
 	inline std::array<ExecutionPhase, 7> GetExecutionPhasesInFrame() {
 		return {
 			ExecutionPhase::BeginFrame,
@@ -67,6 +71,9 @@ namespace yamaneko_engine {
 
 	/// @brief 実行パイプラインに登録されるタスクのコールバック関数の型。
 	using PipelineCallback = std::function<void(float delta_time)>;
+
+	/// @brief 実行フェース間の切り替え時に呼び出されるコールバック関数の型。
+	using PhaseChangedCallback = std::function<void(ExecutionPhase phase)>;
 
 	/// @brief ExecutionPipline は、フェーズごとにタスクを登録・実行し、実行ループの進行と停止要求を管理するクラスです。
 	class ExecutionPipline {
@@ -101,6 +108,12 @@ namespace yamaneko_engine {
 		/// @brief パイプラインが実行中かどうかを返します。
 		/// @return パイプラインが実行中であれば true、それ以外の場合は false を返します。
 		bool IsRunning() const;
+
+		/// @brief フェーズ変更時に呼び出されるコールバック関数を登録します。
+		/// @param callback ここに指定した関数がフェーズ変更時に呼び出されます。
+		/// @note 登録された関数は、あくまでフェーズ切り替えの通知による実行になるため、@n
+		/// フェーズ変更時に実行されるタスクの順序やタイミングは保証されません。
+		void RegisterPhaseChangedCallback(PhaseChangedCallback callback);
 
 	private:
 		struct Impl;

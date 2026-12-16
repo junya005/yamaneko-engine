@@ -24,7 +24,7 @@
 
 namespace yamaneko_engine {
 	/// @brief 実行パイプラインで使用する内部データを保持する構造体
-	/// pImplで秘匿しています。
+	/// @note pImplで秘匿しています。
 	struct ExecutionPipline::Impl {
         struct TaskEntry {
             std::string name;
@@ -33,6 +33,7 @@ namespace yamaneko_engine {
         };
 
         std::unordered_map<ExecutionPhase, std::vector<TaskEntry>> tasks;
+		std::vector<PhaseChangedCallback> phase_changed_callbacks;
 		bool is_running = true;     // このパイプラインはインスタンス時から実行中とみなされます。
         float fixed_time_step = 1.0f / 60.0f;
 	};
@@ -86,4 +87,8 @@ namespace yamaneko_engine {
     bool ExecutionPipline::IsRunning() const {
         return impl_->is_running;
 	}
+
+    void ExecutionPipline::RegisterPhaseChangedCallback(PhaseChangedCallback callback) {
+		impl_->phase_changed_callbacks.push_back(callback);
+    }
 }
