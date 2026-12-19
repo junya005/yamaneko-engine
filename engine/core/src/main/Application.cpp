@@ -24,6 +24,7 @@ namespace yamaneko_engine {
 	struct Application::Impl {
 		Time time_;
 		ExecutionPipline execution_pipline_;
+		DataRepository data_repository_;
 		Config::EngineConfigData* config_ = nullptr;
 		bool is_initialized_ = false;
 		inline static Application* instance_ = nullptr;
@@ -38,12 +39,18 @@ namespace yamaneko_engine {
 
 	/* ゲッター・セッター */
 	Application* Application::Get() { return Impl::instance_; }
+	DataRepository& Application::GetDataRepository() { return impl_->data_repository_; }
 	ExecutionPipline& Application::GetExecutionPipline() { return impl_->execution_pipline_; }
 	Time& Application::GetTime() { return impl_->time_; }
 	Config::EngineConfigData& Application::GetConfig() { return *impl_->config_; }
 
 	bool Application::Initialize() {
 		auto& execution_pipline = impl_->execution_pipline_;
+
+		// データリポジトリにフェーズ変更通知を登録
+		execution_pipline.RegisterPhaseChangedCallback([this](ExecutionPhase phase) {
+			impl_->data_repository_.OnPhaseChanged(phase);
+		});
 
 		// 基盤システムの初期化タスクを登録
 		execution_pipline.RegisterTask(ExecutionPhase::Initialize, "Core::Initialize", 100, 

@@ -18,79 +18,35 @@
 #include "yamaneko/core/data/DataRepository.h"
 
 namespace yamaneko_engine {
-	// 登録・管理APIの実装
 
-	template<std::derived_from<DataSet> T, typename... Args>
-	T& DataRepository::Register(Args&&... args){
-		std::type_index type_index(typeid(T));
-		if (data_sets_.find(type_index) != data_sets_.end()) {
-			LOG_WARNING("DataRepository", "DataSet of type {} is already registered.", type_index.name());
-			return *static_cast<T*>(data_sets_[type_index]);
-		}
-		T* new_data_set = new T(std::forward<Args>(args)...);
-		data_sets_[type_index] = new_data_set;
-		return *new_data_set;
-	}
+	// Entity 管理
 
-	template<std::derived_from<DataSet> T, typename... Args>
-	void DataRepository::Unregister(Args&&... args){
-		std::type_index type_index(typeid(T));
-		auto it = data_sets_.find(type_index);
-		if (it != data_sets_.end()) {
-			delete it->second;
-			data_sets_.erase(it);
-		} else {
-			LOG_WARNING("DataRepository", "DataSet of type {} is not registered.", type_index.name());
-		}
-	}
-
-	template<std::derived_from<DataSet> T, typename... Args>
-	bool DataRepository::Has(Args&&... args) const {
-		std::type_index type_index(typeid(T));
-		return data_sets_.find(type_index) != data_sets_.end();
-	}
-
-	// Query APIの実装
-
-	template<std::derived_from<DataSet> T>
-	const T* DataRepository::TryGet() const {
-		std::type_index type_index(typeid(T));
-		auto it = data_sets_.find(type_index);
-		if (it != data_sets_.end()) {
-			return static_cast<const T*>(it->second);
-		}
-		return nullptr;
-	}
-	
-	template<std::derived_from<DataSet> T>
-	const T& DataRepository::Get() const {
-		const T* data_set = TryGet<T>();
-		if (!data_set) {
-			LOG_ERROR("DataRepository", "DataSet of type {} is not registered.", typeid(T).name());
-			throw std::runtime_error("DataSet not registered");
-		}
-		return *data_set;
-	}
-
-	// Command APIの実装
-
-	template<std::derived_from<DataSet> T, typename Func>
-	bool DataRepository::Write(Func&& command_func) {
+	UUID DataRepository::CreateEntity(const std::string& name, const std::string& tag) {
 		if(access_mode_ == DataAccessMode::ReadOnly) {
-			LOG_ERROR("DataRepository", "Cannot write to DataSet of type {} in ReadOnly mode.", typeid(T).name());
+			LOG_WARNING("DataRepository", "Cannot create entity in ReadOnly mode.");
+			return UUID::GetNil();
+		}
+
+		return entity_registry_.Create(name, tag).id;
+	}
+
+	bool DataRepository::DestroyEntity(const UUID& entity_id) {
+		if (access_mode_ == DataAccessMode::ReadOnly) {
+			LOG_WARNING("DataRepository", "Cannot destroy entity in ReadOnly mode.");
 			return false;
 		}
 
-		T* data_set = const_cast<T*>(TryGet<T>());
-		if (!data_set) {
-			LOG_ERROR("DataRepository", "DataSet of type {} is not registered.", typeid(T).name());
+		if (!entity_registry_.IsExist(entity_id)) {
+			LOG_WARNING("DataRepository", std::string("Entity with ID")+ entity_id.ToString() + " does not exist.");
 			return false;
 		}
-		command_func(*data_set);
+
+		std::vector<UUID> destroyed_entities = entity_registry_.Destroy(entity_id);
+		for (const auto& destroyed_entity_id : destroyed_entities) {
+			NotifyEntityDestroyed(destroyed_entity_id);
+		}
 		return true;
 	}
-
-	// TODO: ここにコマンドキューの実装を追加
 
 	// イベント通知の実装
 

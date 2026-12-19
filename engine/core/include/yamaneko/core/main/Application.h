@@ -21,6 +21,7 @@
 #include <memory>
 #include "yamaneko/core/config/Config.h"
 #include "yamaneko/core/main/ExecutionPipline.h"
+#include "yamaneko/core/data/DataRepository.h"
 
 namespace yamaneko_engine {
 	class Application {
@@ -38,6 +39,7 @@ namespace yamaneko_engine {
 		void Shutdown();
 
 		ExecutionPipline& GetExecutionPipline();
+		DataRepository& GetDataRepository();
 		Time& GetTime();
 		Config::EngineConfigData& GetConfig();
 

@@ -53,6 +53,10 @@ namespace yamaneko_engine {
 
 	// 指定されたフェーズを実行するメソッドの実装
     void ExecutionPipline::ExecutePhase(ExecutionPhase phase, float delta_time) {
+        for(auto& callback : impl_->phase_changed_callbacks) {
+            callback(phase);
+		}
+
 		// 指定されたフェーズに登録されたタスクを順番に実行します。
         auto it = impl_->tasks.find(phase);
         if (it != impl_->tasks.end()) {
