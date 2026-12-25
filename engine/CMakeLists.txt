@@ -8,6 +8,7 @@ find_package(glad CONFIG REQUIRED)
 find_package(imgui CONFIG REQUIRED)
 find_package(assimp CONFIG REQUIRED)
 find_package(OpenGL REQUIRED)
+find_package(EnTT CONFIG REQUIRED)
 # 将来追加する物理エンジン:
 # find_package(Jolt CONFIG REQUIRED)
 # find_package(box2d CONFIG REQUIRED)
@@ -42,6 +43,7 @@ target_include_directories(yamaneko_core
 target_link_libraries(yamaneko_core
     PUBLIC
         glm::glm
+        EnTT::EnTT
     PRIVATE
         unofficial-sodium::sodium
         # Jolt::Jolt
