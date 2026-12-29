@@ -15,12 +15,12 @@
 /// @file GameObject.h
 /// ゲームオブジェクトクラスの定義。
 
-
 #pragma once
-
+#include <entt/entt.hpp>
 #include <string>
 #include <vector>
 #include <memory>
+#include "yamaneko/core/ecs/World.h"
 #include "yamaneko/core/math/Transform.h"
 #include "yamaneko/director/renderer/3d/Model.h"
 #include "yamaneko/director/rhi/RHIShader.h"
@@ -29,31 +29,64 @@
 namespace yamaneko_engine::director {
 	class GameObject {
 	public:
-		yamaneko_engine::Transform transform;
 		std::unique_ptr<Model> model = nullptr;
 		RHIShader* shader = nullptr;
 
-		bool is_active = true;
-
 		float radius = 1.0f;
 
-		std::string tag;
+		GameObject(World* world, 
+					::entt::entity entity,
+					const std::string& model_path,
+					RHIShader* shader = nullptr);
+		virtual ~GameObject() = default;
 
-		GameObject(
-			std::string tag, 
-			std::string model_path,
-			RHIShader* shader = nullptr
-		) : 
-			tag(tag), 
-			model(nullptr),
-			shader(shader)
-		{
-			if (!model_path.empty()) {
-				model = std::make_unique<Model>(model_path.c_str());
+		/* ライフサイクルメソッド */
+
+		void Initialize();
+		void Update(float delta_time);
+		void Render();
+		void UIRender();
+
+		// ECSへのファサードAPI
+		::entt::entity GetEntity() const { return entity_; }
+		UUID GetUUID() const { return world_->GetUUID(entity_); }
+		bool IsValid() const { return world_ && world_->IsValid(entity_); }
+
+		yamaneko_engine::Transform& GetTransform();
+		const yamaneko_engine::Transform& GetTransform() const;
+		const Matrix4& GetModelMatrix() const;
+
+		const std::string& GetName() const;
+		void SetName(const std::string& name);
+
+		const std::string& GetTag() const;
+		void SetTag(const std::string& tag);
+
+		bool IsActive() const;
+		void SetActive(bool active);
+		bool IsActiveInHierarchy() const;
+
+		bool SetParent(GameObject* new_parent);
+		bool RemoveParent();
+
+		void Destroy() { 
+			if (is_request_destroyed_) return;
+
+			is_request_destroyed_ = true;
+			world_->RequestDestroyEntity(entity_); 
+
+			for(auto& module : modules_) {
+				if (module) {
+					module->OnDestroy();
+				}
 			}
+
+			modules_.clear();
 		}
 
-		virtual ~GameObject() = default;
+		bool IsRequestDestroyed() const { return is_request_destroyed_; }
+
+		// Module管理API
 
 		template<typename T, typename... Args>
 		T* AddModule(Args&&... args) {
@@ -77,33 +110,10 @@ namespace yamaneko_engine::director {
 			}
 			return nullptr;
 		}
-
-		void Update(float delta_time) {
-			for(auto& module : modules_) {
-				if (module) {
-					module->Update(delta_time);
-				}
-			}
-		}
-
-		void Draw() {
-			if (!is_active || !model || !shader) return;
-
-			shader->SetMat4("model", transform.GetModelMatrix());
-
-			if (model != NULL) {
-				model->Draw(*shader);
-			}
-
-			for(auto& module : modules_) {
-				if (module) {
-					module->Render();
-				}
-			}
-		}
-
 	private:
-		std::vector<std::unique_ptr<GameObject>> children_;
+		World* world_ = nullptr;
+		::entt::entity entity_ = ::entt::null;
 		std::vector<std::unique_ptr<Module>> modules_;
+		bool is_request_destroyed_ = false;
 	};
 }

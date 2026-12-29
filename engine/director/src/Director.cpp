@@ -31,6 +31,7 @@ namespace yamaneko_engine::director {
 	struct Director::Impl {
 		std::unique_ptr<Window> window_;
 		std::unique_ptr<Input> input_;
+		std::unique_ptr<SceneManager> scene_manager_;
 
 		/// @brief ディレクターシステムのAPI初期化を行う
 		/// @return 初期化成功ならtrue、失敗ならfalse
@@ -80,10 +81,14 @@ namespace yamaneko_engine::director {
 
 			// サブシステムの初期化
 			input_ = std::make_unique<Input>();
-
+			scene_manager_ = std::make_unique<SceneManager>(nullptr);
 
 			LOG_INFO("Director", "Director initialized successfully.");
 			return true;
+		}
+
+		void UpdateFrame(float delta_time) {
+			scene_manager_->Update(delta_time);
 		}
 
 		/// @brief 1フレーム分の描画処理を実行します。コマンドリストの初期化、3Dシーン描画、ImGuiのUI描画を順に行います。
@@ -93,11 +98,11 @@ namespace yamaneko_engine::director {
 			cmd->SetDepthTest(true);
 
 			// 3Dシーン描画
-			SceneManager::Render();
+			scene_manager_->Render();
 
 			// ImGui UI描画
 			ImGuiContext::BeginFrame();
-			SceneManager::OnUIRender();
+			scene_manager_->OnUIRender();
 			ImGuiContext::EndFrame();
 		}
 
@@ -108,7 +113,7 @@ namespace yamaneko_engine::director {
 
 		/// @brief 初期化した順と逆順で終了処理を順に実行して、ディレクターを終了します。
 		void ShutdownDirector() {
-			SceneManager::Shutdown();
+			scene_manager_.reset();		// シーンマネージャーはRAIIで、ここで終了処理が行われる
 			ImGuiContext::Shutdown();
 		}
 	};
@@ -131,6 +136,7 @@ namespace yamaneko_engine::director {
 		// フレーム開始
 		execution_pipline.RegisterTask(ExecutionPhase::BeginFrame, "Director::PollEvents", 0, 
 			[this](float) {
+				impl_->input_->BeginFrame();
 				auto* render_surface = Window::GetRenderSurface();
 				if (!render_surface || !render_surface->PollEvent()) {
 					Application::Get()->GetExecutionPipline().RequestShutdown();
@@ -141,7 +147,7 @@ namespace yamaneko_engine::director {
 		// シーンの更新（フレーム更新）
 		execution_pipline.RegisterTask(ExecutionPhase::LateUpdate, "Director::UpdateScene", 0, 
 			[this](float delta_time) {
-				SceneManager::Update(delta_time);
+				impl_->UpdateFrame(delta_time);
 			}
 		);
 

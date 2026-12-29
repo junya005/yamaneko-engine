@@ -27,9 +27,8 @@ public:
 	}
 	
 	void OnEnter() override {
-		auto camera = std::make_unique<GameObject>("Camera", "");
+		GameObject* camera = CreateGameObject("Camera", "Camera");
 		camera->AddModule<Camera>();
-		AddGameObject(std::move(camera));
 
 		GameObject* cameraObject = GetAllGameObjectsByTag("Camera")[0];
 		if(cameraObject) {
@@ -47,7 +46,7 @@ public:
 	void OnUpdate(float deltaTime) override {
 		if(Input::GetKeyDown(KeyCode::SpaceBar)) {
 			LOG_INFO("TitleScene", "Space key pressed. Changing to MainScene.");
-			SceneManager::ChangeScene("MainScene");
+			SceneManager::GetInstance()->ChangeScene("MainScene");
 		}
 	}
 

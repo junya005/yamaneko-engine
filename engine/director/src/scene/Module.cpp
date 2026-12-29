@@ -44,8 +44,18 @@ namespace yamaneko_engine::director {
 		}
 	}
 
+	void Module::UIRender() {
+		if (!is_active_) return;
+		OnUIRender();
+		for (auto& child : children_) {
+			if (child) {
+				child->UIRender();
+			}
+		}
+	}
+
 	GameObject* Module::GetGameObject() const { return owner_; }
-	yamaneko_engine::Transform& Module::GetTransform() const { return owner_->transform; }
+	yamaneko_engine::Transform& Module::GetTransform() const { return owner_->GetTransform(); }
 	RHIShader* Module::GetShader() const { return owner_->shader; }
 
 }

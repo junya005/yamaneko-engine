@@ -15,7 +15,6 @@
 /// @file Module.h
 /// モジュールクラスの宣言。
 
-
 #pragma once
 
 #include <vector>
@@ -33,6 +32,8 @@ namespace yamaneko_engine::director {
 		void Initialize();
 		void Update(float delta_time);
 		void Render();
+		void UIRender();
+		virtual void OnDestroy() {}
 
 		void SetOwner(GameObject* owner) { owner_ = owner; }
 
@@ -67,6 +68,7 @@ namespace yamaneko_engine::director {
 		virtual void OnInitialize() {};
 		virtual void OnUpdate(float delta_time) {};
 		virtual void OnRender() {};
+		virtual void OnUIRender() {};
 
 	private:
 		bool is_active_ = true;

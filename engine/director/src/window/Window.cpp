@@ -16,8 +16,8 @@
 /// ウィンドウ操作に関する関数の実装。
 
 #include "yamaneko/director/window/Window.h"
-#include "../platform/sdl/SDLRenderSurface.h"
 #include "yamaneko/core/debug/Log.h"
+#include "../platform/sdl/SDLRenderSurface.h"	// 非公開のため相対パスで
 
 namespace yamaneko_engine::director
 {

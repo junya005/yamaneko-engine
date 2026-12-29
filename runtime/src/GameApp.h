@@ -19,8 +19,10 @@ public:
 
     void OnInitialize(Config::EngineConfigData& config) override {
 		// 初期シーンと使用シーンの追加はここで行う
-		SceneManager::Initialize(std::make_unique<TitleScene>());
-		SceneManager::AddScene(std::make_unique<MainScene>());
+		auto* scene_manager = SceneManager::GetInstance();
+		scene_manager->AddScene(std::make_unique<TitleScene>());
+		scene_manager->AddScene(std::make_unique<MainScene>());
+		scene_manager->ChangeScene("TitleScene");
 		LOG_INFO("GameApp", "Scenes initialized.");
 	}
 
@@ -30,7 +32,7 @@ public:
 	}
 
 	void OnShutdown() override {
-		SceneManager::Shutdown();
+
 	}
 
 private:
