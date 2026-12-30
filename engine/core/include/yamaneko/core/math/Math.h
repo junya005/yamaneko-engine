@@ -16,6 +16,8 @@
 #include <glm/gtc/type_ptr.hpp>
 #include <glm/gtc/quaternion.hpp>
 
+// 将来的に自作の数学ライブラリに置き換える可能性があるため、glmの型と関数をラップしています。
+
 namespace yamaneko_engine {
 	using Vector2 = glm::vec2;
 	using Vector3 = glm::vec3;
@@ -42,5 +44,7 @@ namespace yamaneko_engine {
 
 		inline float Dot(Vector3 a, Vector3 b) { return glm::dot(a, b); }
 		inline Vector3 Normalize(Vector3 v) { return glm::normalize(v); }
+
+		inline Matrix4 ToMatrix4(const Quaternion& q) { return glm::mat4_cast(q); }
 	}
 }

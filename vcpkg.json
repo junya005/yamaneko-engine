@@ -22,7 +22,8 @@
             ]
         },
         "assimp",
-        "libsodium"
+        "libsodium",
+        "entt"
     ],
     "overrides": [
         {

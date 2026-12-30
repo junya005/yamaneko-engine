@@ -17,16 +17,12 @@ namespace yamaneko_engine {
 	struct Transform {
 	public:
 		Vector3 position;
-		Vector3 rotation; // ラジアン単位
+		Quaternion rotation;
 		Vector3 scale;
-		Transform() : position(0.0f, 0.0f, 0.0f), rotation(0.0f, 0.0f, 0.0f), scale(1.0f, 1.0f, 1.0f) {}
+		Transform() : position(0.0f, 0.0f, 0.0f), rotation(0.0f, 0.0f, 0.0f, 1.0f), scale(1.0f, 1.0f, 1.0f) {}
 
 		Matrix4 GetRotationMatrix() const {
-			Matrix4 rot = Matrix4(1.0f);
-			rot = Math::Rotate(rot, rotation.x, Vector3(1.0f, 0.0f, 0.0f));
-			rot = Math::Rotate(rot, rotation.y, Vector3(0.0f, 1.0f, 0.0f));
-			rot = Math::Rotate(rot, rotation.z, Vector3(0.0f, 0.0f, 1.0f));
-			return rot;
+			return Math::ToMatrix4(rotation);
 		}
 
 		Vector3 GetForwardVector() const {
