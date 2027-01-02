@@ -9,9 +9,8 @@ find_package(imgui CONFIG REQUIRED)
 find_package(assimp CONFIG REQUIRED)
 find_package(OpenGL REQUIRED)
 find_package(EnTT CONFIG REQUIRED)
-# 将来追加する物理エンジン:
-# find_package(Jolt CONFIG REQUIRED)
-# find_package(box2d CONFIG REQUIRED)
+find_package(Jolt CONFIG REQUIRED)
+find_package(box2d CONFIG REQUIRED)
 
 # ==============================================================================
 # yamaneko_core（純粋ロジック・CQRS・物理・実行パイプライン）
@@ -46,8 +45,8 @@ target_link_libraries(yamaneko_core
         EnTT::EnTT
     PRIVATE
         unofficial-sodium::sodium
-        # Jolt::Jolt
-        # box2d::box2d
+        Jolt::Jolt
+        box2d::box2d
 )
 
 # ==============================================================================
