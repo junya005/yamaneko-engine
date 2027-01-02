@@ -78,6 +78,27 @@ namespace yamaneko_engine::Config {
                     engine_config_data_.window.full_screen = (value == "1" || value == "true");
                 }
             }
+
+            if(current_section == "Physics") {
+                if (key == "gravity_x") {
+                    engine_config_data_.physics.gravity.x = std::stof(value);
+                }
+                else if (key == "gravity_y") {
+                    engine_config_data_.physics.gravity.y = std::stof(value);
+                }
+                else if (key == "gravity_z") {
+                    engine_config_data_.physics.gravity.z = std::stof(value);
+                }
+                else if (key == "max_bodies") {
+                    engine_config_data_.physics.max_bodies = std::stoul(value);
+                }
+                else if (key == "max_body_pairs") {
+                    engine_config_data_.physics.max_body_pairs = std::stoul(value);
+                }
+                else if (key == "max_contact_constraints") {
+                    engine_config_data_.physics.max_contact_constraints = std::stoul(value);
+                }
+			}
         }
         return true;
 	}
@@ -91,6 +112,15 @@ namespace yamaneko_engine::Config {
         ss << "height=" << engine_config_data_.window.height << "\n";
         ss << "vsync=" << (engine_config_data_.window.vsync ? 1 : 0) << "\n";
         ss << "full_screen=" << (engine_config_data_.window.full_screen ? 1 : 0) << "\n";
+
+        ss << "\n";
+		ss << "[Physics]\n";
+		ss << "gravity_x=" << engine_config_data_.physics.gravity.x << "\n";
+		ss << "gravity_y=" << engine_config_data_.physics.gravity.y << "\n";
+		ss << "gravity_z=" << engine_config_data_.physics.gravity.z << "\n";
+		ss << "max_bodies=" << engine_config_data_.physics.max_bodies << "\n";
+		ss << "max_body_pairs=" << engine_config_data_.physics.max_body_pairs << "\n";
+		ss << "max_contact_constraints=" << engine_config_data_.physics.max_contact_constraints << "\n";
         
         return FileSystem::WriteAllText(path, ss.str());
 	}
